@@ -30,6 +30,8 @@ This process converts the raw audio signal into a feature vector that captures t
 
 ![MFCC Process](https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTlEGzcrExl2WezclKkx76naqC6yVzJPoQN3g&s)
 
+*Figure 1: Overview of the MFCC feature extraction process. This shows how the raw audio signal is transformed into MFCC coefficients, capturing essential speech characteristics.*
+
 ## Recurrent Neural Network (RNN) Model
 
 RNNs are neural networks specifically designed to handle sequential data. They are extensively used in applications like speech recognition, language modeling, and image captioning.
@@ -46,8 +48,11 @@ Advanced RNN architectures like **LSTMs (Long Short-Term Memory)** and **GRUs (G
 
 ![RNN Architecture](https://stanford.edu/~shervine/teaching/cs-230/illustrations/architecture-rnn-ltr.png?9ea4417fc145b9346a3e288801dbdfdc)
 
+*Figure 2: Standard RNN architecture illustrating how data flows sequentially, with each time step dependent on previous states.*
+
 ![RNN, LSTM, and GRU](https://www.researchgate.net/publication/376002442/figure/fig2/AS:11431281207603328@1701259563442/RNN-LSTM-and-GRU-architecture-development-Initialize-the-initial-hidden-state-and-cell.jpg)
 
+*Figure 3: Comparison of RNN, LSTM, and GRU architectures. LSTMs and GRUs can maintain information over longer sequences, helping address the vanishing gradient problem.*
 
 ## Train-Validation Split
 

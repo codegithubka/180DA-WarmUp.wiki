@@ -1,0 +1,6 @@
+mini_speech_commands/
+speech_commands/
+*.wav
+*.mp3
+*.zip
+__MACOSX/
