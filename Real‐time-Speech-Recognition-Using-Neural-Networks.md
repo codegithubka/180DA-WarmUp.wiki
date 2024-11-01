@@ -123,7 +123,7 @@ for i in range(n):
   plt.ylim([-1.1, 1.1])
 ```
 
-![mutliwaveform](images/mutliwaveforms.png)
+![mutliwaveform](images/mutliwavforms.png)
 **Figure 1**: Mutli Waveforms
 
 ## Converting to Spectrograms
