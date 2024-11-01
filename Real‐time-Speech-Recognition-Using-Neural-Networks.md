@@ -3,244 +3,379 @@
 ## Overview
 Automatic Speech Recognition (ASR) transforms spoken language into text, powering applications like voice assistants, smart devices, and transcription tools. ASR operates by extracting audio features, processing them through machine learning models, and generating text outputs. For instance, a spoken word like "hello" is converted into text data.
 
-This tutorial demonstrates how to create a simple ASR system using **TensorFlow** and the **Google Speech Command Dataset**. The focus will be on recognizing spoken commands, with steps including preprocessing audio data using **MFCCs** (Mel-Frequency Cepstral Coefficients) and building a **Recurrent Neural Network (RNN)** model.
+This tutorial demonstrates how to create a simple ASR system using **TensorFlow**. We will use the **Mini Speech Commands Dataset**, which contains audio files for common speech commands like "no", "yes," "up," "down," etc. This example will guide you through preprocessing audi data into spectrograms, creating a Convolutional Neural Network (CNN), and training the model to recognize commands.
 
----
+## Understanding Spectrograms
 
-## Dataset: Google Speech Command Dataset
-The Google Speech Command dataset includes over 65,000 short audio clips labeled with 30 different commands. This dataset is available for download [here](https://storage.googleapis.com/download.tensorflow.org/data/speech_commands_v0.02.tar.gz). 
+Spectrograms are a visual representation of the frequency content of a signal over time. They are particularly useful for analyzing audio signals, such as speech or music, because they show how different frequency components (like pitch and tone) vary over the duration of the sound.
 
-### Instructions:
-1. Download the dataset from the provided link.
-2. Extract the dataset for further processing.
+#### How Spectrograms are Created
+To generate a spectrogram:
 
-## Understanding MFCCs
+1. **Convert the Signal**: The audio waveform, initially represented in the time domain, is converted to the frequency domain using the Short-Time Fourier Transform (STFT). This process essentially breaks down the audio signal into small segments, computes the Fourier Transform on each segment, and then assembles these frequency components over time.
+2. **Magnitude Calculation**: Since Fourier Transforms often yield complex values, we take the magnitude of each component to represent the strength of each frequency.
+3. **Color Mapping**: The resulting spectrogram matrix can be visualized as an image, where time runs along the x-axis and frequency on the y-axis. Color intensity represents amplitude, where brighter or darker colors indicate higher or lower frequency energy.
 
-MFCCs, or Mel-Frequency Cepstral Coefficients, are widely used in speech recognition as they represent the **short-term power spectrum of audio signals**, mimicking human auditory perception. This process transforms raw audio into feature vectors, which are suitable for model input.
+![Spectrogram Process Diagram](https://example.com/spectrogram_image.png)  
+*Caption: Example of a Spectrogram showing frequency changes over time*
 
-### How MFCCs Work:
-1. **Pre-emphasis**: Enhances higher frequencies.
-2. **Framing**: Divides the audio signal into overlapping segments.
-3. **Windowing**: Reduces signal discontinuities at segment edges.
-4. **Fourier Transform**: Converts signals into the frequency domain.
-5. **Mel Filter Bank**: Emphasizes important frequencies for human hearing.
-6. **Logarithm and DCT**: Compresses values and removes correlation between features.
+#### Why Spectrograms are Useful for Audio Classification
+By transforming audio into a spectrogram, we capture frequency characteristics over time, making it possible to interpret patterns like pitch variations, intensity, and rhythm. Convolutional Neural Networks (CNNs) excel at identifying spatial hierarchies within images, making spectrograms an ideal input. Instead of analyzing raw audio, the CNN can leverage the spectrogram as a structured, image-like input that captures the essential acoustic properties of speech commands or other sounds.
 
-This process converts the raw audio signal into a feature vector that captures the essential characteristics of the speech.
 
-![MFCC Process](https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTlEGzcrExl2WezclKkx76naqC6yVzJPoQN3g&s)
+## Backrgound on Convolutional Neural Networks (CNNs)
 
-*Figure 1: Overview of the MFCC feature extraction process. This shows how the raw audio signal is transformed into MFCC coefficients, capturing essential speech characteristics.*
+Convolutional Neural Networks (CNNs) are commonly used in image recognition tasks because they excel at recognizing spatial patterns, like edges and textures, in data. This spatial pattern recognition is key when working with spectrograms since they visually represent frequency changes over time, similar to images. Here’s a quick overview of CNN layers typically used in these models:
 
-## Recurrent Neural Network (RNN) Model
+- Convolutional layer: Detect local features such as patterns in frequency over time that are chracteristric of certain commands
+- Pooling layer: Reduces dimensiolality of the spectrogram and reduces risk of overfitting
+- Full-connected layer: Interpret the detected features and assign probabilities to each class
+- Normalization layer: Adjust values in spectrogram for convergence and ensures data consistency
 
-RNNs are neural networks specifically designed to handle sequential data. They are extensively used in applications like speech recognition, language modeling, and image captioning.
 
-### RNN Structure:
-1. **Input Layer**: Receives MFCC features as input.
-2. **Hidden Layers**: Processes the intermediate data sequentially.
-3. **Output Layer**: Produces the predicted label for the current input.
-4. **Backpropagation**: Adjusts weights to reduce error.
-5. **Challenges**: RNNs face the **vanishing gradient problem**, which affects learning of long-term dependencies.
+## Setup and Dependencies
 
-### Solution:
-Advanced RNN architectures like **LSTMs (Long Short-Term Memory)** and **GRUs (Gated Recurrent Units)** address this issue by retaining information over long sequences.
-
-![RNN Architecture](https://stanford.edu/~shervine/teaching/cs-230/illustrations/architecture-rnn-ltr.png?9ea4417fc145b9346a3e288801dbdfdc)
-
-*Figure 2: Standard RNN architecture illustrating how data flows sequentially, with each time step dependent on previous states.*
-
-![RNN, LSTM, and GRU](https://www.researchgate.net/publication/376002442/figure/fig2/AS:11431281207603328@1701259563442/RNN-LSTM-and-GRU-architecture-development-Initialize-the-initial-hidden-state-and-cell.jpg)
-
-*Figure 3: Comparison of RNN, LSTM, and GRU architectures. LSTMs and GRUs can maintain information over longer sequences, helping address the vanishing gradient problem.*
-
-## Train-Validation Split
-
-In machine learning, it’s essential to evaluate model performance on unseen data to ensure generalization. **Training and validation splits** help accomplish this.
-
-### What is the Train-Validation Split?
-- **Training Set**: This portion of data is used to train the model, helping it learn relationships between input (MFCCs) and output (spoken command labels).
-- **Validation Set**: A smaller data subset used to monitor performance on unseen data and tune hyperparameters to prevent overfitting.
-
-### Google Speech Commands Dataset Split
-The Google Speech Commands dataset is divided into:
-- **Training Set**: Majority of data used for model training.
-- **Validation Set**: A small subset used for performance tuning.
-
-This setup allows for an unbiased evaluation of the model’s generalization ability.
-
-We will now **load the dataset** using TensorFlow Datasets and split it into training and valiation sets.
-
+Begin by installing and importing the necessary libraries. We'll use TensorFlow for model building, Matplotlib for visualization, and Seaborn for plotting.
 
 ```python
-import tensorflow_datasets as tfds
-import pydub
+!pip install -U -q tensorflow tensorflow_datasets
 
-# Load the Google Speech Commands dataset
-train_ds, validation_ds = tfds.load(
-    'speech_commands',
-     split=['train', 'validation'],
-     as_supervised=True
-) #Return (audio, label) pairs
-
-# Check the size of each split
-train_size = len(list(train_ds))
-val_size = len(list(validation_ds))
-
-print(f'Training Set Size: {train_size}')
-print(f'Validation Set Size: {val_size}')
-```
-
-
-## Preprocessing Audio Data with MFCCs
-
-Before feeding audio data into the RNN model, MFCCs are extracted from each audio sample using the `librosa` library.
-
-### MFCC Matrix
-Each audio sample is transformed into a **time vs. frequency matrix**, where:
-- **Rows** represent different MFCC coefficients.
-- **Columns** represent time frames within the audio clip.
-
-This MFCC matrix serves as input for the RNN.
-
-```python
-import librosa
+import os
+import pathlib
+import numpy as np
 import tensorflow as tf
-
-def preprocess_audio(audio):
-    """Extract MFCCs from the audio signal."""
-    audio = tf.squeeze(audio).numpy()  # Remove extra dimensions
-    mfcss = librosa.feature.mfcc(y=audio, sr=16000, n_mfcc=13)  # Extract 13 MFCCS
-    return mfcss.T  # Transpose to shape (time_steps, n_mfcc)
-
-# Test the function
-for audio, label in train_ds.take(1):
-    mfcc_sample = preprocess_audio(audio)
-
-print("MFCC Sample Shape:", mfcc_sample.shape)  # Should print: (time_steps, 13)
+import matplotlib.pyplot as plt
+import seaborn as sns
+from tensorflow.keras import layers, models
+from IPython import display
 ```
 
-## Visualizing MFCCs
+## Download and Prepare Dataset
 
-To better understand how audio is represented, it’s useful to visualize MFCCs. The x-axis denotes **time frames**, and the y-axis shows **MFCC coefficients**.
+We use TensorFlow's get **get_file** function to download the Mini Speech Commands dataset if it's not already in the specified directory.
 
 ```python
-import matplotlib.pyplot as plt
+# Define the dataset path
+DATASET_PATH = 'data/mini_speech_commands'
+data_dir = pathlib.Path(DATASET_PATH)
 
-# Sample MFCC visualization
-plt.figure(figsize=(10, 4))
-plt.imshow(mfcc_sample, cmap='inferno', aspect='auto')
-plt.title('MFCC Features')
-plt.xlabel('Time Frames')
-plt.ylabel('MFCC Coefficients')
-plt.colorbar(label='Amplitude')
+# Download and extract if the dataset does not exist
+if not data_dir.exists():
+    tf.keras.utils.get_file(
+        'mini_speech_commands.zip',
+        origin="http://storage.googleapis.com/download.tensorflow.org/data/mini_speech_commands.zip",
+        extract=True,
+        cache_dir='.',
+        cache_subdir='data'
+    )
+
+# Verify the dataset structure
+commands = np.array(tf.io.gfile.listdir(str(data_dir)))
+commands = commands[(commands != 'README.md') & (commands != '.DS_Store')]
+print('Commands:', commands)
+```
+
+## Load the Dataset and Create Train/Validation Splits
+
+TensorFlow's **audio_dataset_from_directory** simplifies loading audio files directly from directories and labels them based on folder names. We split the dataset for training and validation.
+
+```python
+# Load audio dataset and split it into training and validation sets
+train_ds, val_ds = tf.keras.utils.audio_dataset_from_directory(
+    directory=data_dir,
+    batch_size=64,
+    validation_split=0.2,
+    seed=0,
+    output_sequence_length=16000,
+    subset='both'
+)
+
+# Display the label names
+label_names = np.array(train_ds.class_names)
+print("Label names:", label_names)
+```
+
+## Converting to Spectrograms
+
+To train a CNN, we need to convert the audio waveforms into spectrograms, which represent frequency over time.
+
+```python
+def get_spectrogram(waveform):
+    # Compute the Short-Time Fourier Transform (STFT)
+    spectrogram = tf.signal.stft(
+        waveform, frame_length=255, frame_step=128
+    )
+    # Get the magnitude of the STFT
+    spectrogram = tf.abs(spectrogram)
+    # Add a channel dimension for compatibility with CNNs
+    spectrogram = spectrogram[..., tf.newaxis]
+    return spectrogram
+```
+
+We'll apply the function to each waveform in the dataset.
+
+```python
+def make_spec_ds(ds):
+    return ds.map(
+        map_func=lambda audio, label: (get_spectrogram(audio), label),
+        num_parallel_calls=tf.data.AUTOTUNE
+    )
+
+# Convert the training and validation sets to spectrograms
+train_spectrogram_ds = make_spec_ds(train_ds)
+val_spectrogram_ds = make_spec_ds(val_ds)
+```
+## Exploring Waveforms and Spectrograms for Audio Samples
+In this section, we analyze individual samples from the dataset by examining both their waveforms and corresponding spectrograms.
+
+```python
+for i in range(3):
+    label = label_names[example_labels[i]]
+    waveform = example_audio[i]
+    spectrogram = get_spectrogram(waveform)
+
+    print('Label:', label)
+    print('Waveform shape:', waveform.shape)
+    print('Spectrogram shape:', spectrogram.shape)
+    print('Audio playback')
+    display.display(display.Audio(waveform, rate=16000))  # Plays the audio
+```
+
+**display_audio**: provides an option to listen to each sample!
+
+To visualize the spectrogram, we plot the frequency components over time. The plot reveals the intensity of each frequency component, which our CNN will use to classify commands.
+
+```python
+def plot_spectrogram(spectrogram, ax):
+    if len(spectrogram.shape) > 2:
+        assert len(spectrogram.shape) == 3
+        spectrogram = np.squeeze(spectrogram, axis=-1)
+    
+    # Convert frequencies to log scale and transpose for correct orientation
+    log_spec = np.log(spectrogram.T + np.finfo(float).eps)
+    height, width = log_spec.shape
+    X = np.linspace(0, np.size(spectrogram), num=width, dtype=int)
+    Y = range(height)
+    
+    # Plot the log-transformed spectrogram
+    ax.pcolormesh(X, Y, log_spec)
+```
+
+Now, we can plot the spectrogram and waveform for a sample command. This dual visualization will help us understand the data our model will process.
+
+```python
+fig, axes = plt.subplots(2, figsize=(12, 8))
+timescale = np.arange(waveform.shape[0])
+
+# Plot waveform
+axes[0].plot(timescale, waveform.numpy())
+axes[0].set_title('Waveform')
+axes[0].set_xlim([0, 16000])
+
+# Plot spectrogram
+plot_spectrogram(spectrogram.numpy(), axes[1])
+axes[1].set_title('Spectrogram')
+plt.suptitle(label.title())
 plt.show()
 ```
 
-## Building the RNN Model
+![W&S](images/spect.png)
+**Figure 1:** Waveform and Spectrogram for the spoken command "Right".
 
-Now that we have preprocessed the audio data, we can build a simple RNN model using TensorFlow. We will use the `tf.keras.Sequential` API to define the model architecture.
 
-The RNN will take the MFCCs as input and output the predicted label. We'll use a `SimpleRNN` layer followed by a `Dense` layer for classification.
+## Preparing Spectrogram Datasets
 
+To prepeare the data for CNN training, we need to trasnform each audio clip into a spectrogram dataset. 
 
 ```python
-# List all the class labels from the dataset
-commands = set()  # Use a set to collect unique labels
+def make_spec_ds(ds):
+    return ds.map(
+        map_func=lambda audio, label: (get_spectrogram(audio), label),
+        num_parallel_calls=tf.data.AUTOTUNE
+    )
 
-for audio, label in train_ds:
-    commands.add(label.numpy())  # Collect unique labels as integers
-
-print(f"Number of unique classes: {len(commands)}")
-print(f"Class labels (as integers): {commands}"
+train_spectrogram_ds = make_spec_ds(train_ds)
+val_spectrogram_ds = make_spec_ds(val_ds)
+test_spectrogram_ds = make_spec_ds(test_ds)
 ```
 
+Now, we can examine the spectrograms for different examples of the dataset:
+
 ```python
-# Adjust the output layer based on the actual number of classes
-num_classes = len(commands)  # Use the detected number of unique labels
+for example_spectrograms, example_spect_labels in train_spectrogram_ds.take(1):
+    break
+rows = 3
+cols = 3
+n = rows*cols
+fig, axes = plt.subplots(rows, cols, figsize=(16, 9))
 
-model = tf.keras.models.Sequential([
-    tf.keras.layers.SimpleRNN(128, input_shape=(None, 13), return_sequences=True, activation='relu'),
-    tf.keras.layers.Dense(64, activation='relu'),
-    tf.keras.layers.Dense(num_classes, activation='softmax') 
+for i in range(n):
+    r = i // cols
+    c = i % cols
+    ax = axes[r][c]
+    plot_spectrogram(example_spectrograms[i].numpy(), ax)
+    ax.set_title(label_names[example_spect_labels[i].numpy()])
+
+plt.show()
+```
+
+![MutlSpect](images/mutlspect.png)
+**Figure 2:** Mutliple Command Spectrograms
+
+## Optimizing Data Loading with Cahcing and Prefecthing
+
+To speed up the training process, we use TensorFlow's caching and prefacing capabilities, which eanble efficient data loading.
+
+```python
+train_spectrogram_ds = train_spectrogram_ds.cache().shuffle(10000).prefetch(tf.data.AUTOTUNE)
+val_spectrogram_ds = val_spectrogram_ds.cache().prefetch(tf.data.AUTOTUNE)
+test_spectrogram_ds = test_spectrogram_ds.cache().prefetch(tf.data.AUTOTUNE)
+```
+- Cache: Stores data in memory after first epoch to reduce loading time.
+- Shuffle: Randomly shuffles the dataset to help with model generalizaiton.
+- Prefetch: Loads the next batchj while the current one is being processed.
+
+## Defining the CNN Artchitecture
+
+Now that we have the preprocessed spectrograms, we can set up a CNN to classify audio commands.
+
+```python
+input_shape = example_spectrograms.shape[1:]
+print('Input shape:', input_shape)
+num_labels = len(label_names)
+
+# Instantiate the Normalization layer and adapt it to the training data
+norm_layer = layers.Normalization()
+norm_layer.adapt(data=train_spectrogram_ds.map(lambda spec, label: spec))
+
+model = models.Sequential([
+    layers.Input(shape=input_shape),
+    # Resize and normalize the input
+    layers.Resizing(32, 32),
+    norm_layer,
+    layers.Conv2D(32, 3, activation='relu'),
+    layers.Conv2D(64, 3, activation='relu'),
+    layers.MaxPooling2D(),
+    layers.Dropout(0.25),
+    layers.Flatten(),
+    layers.Dense(128, activation='relu'),
+    layers.Dropout(0.5),
+    layers.Dense(num_labels),
 ])
-
-model.compile(optimizer='adam', loss='sparse_categorical_crossentropy', metrics=['accuracy'])
 model.summary()
 ```
-## Data Preparation and Training
 
-In this step, we will:
+Explanation:
+1. Normalization Layer: Scales pixels values to imrpove mpodel convergence
+2. Convolutional Layer:
+    - Two convolutional layers (Conv2D) extract features from spectrogram images, with ReLU as the activation function
+    - MaxPooling2D redcuces the spatial dimensions, helping the model focus on important features.
+    - Dropout layers prevent overfitting by randomly disbaling neurons during training.
+3. Dense Layer:
+    - Flatten layers converts the 2D matrix to a vector.
+    - A dense layer with 128 neruons captures more abstract patterns
 
-- Convert each audio clip into MFCC features using the `preprocess_audio` function.
-- Batch the data for efficient training.
-- Use the training set for learning and the validation set to monitor performance.
+## Model Training
+
+We start by compiling the model with an optimizer, loss function and metrics. These components are essential for configuring the learning process before training.
 
 ```python
-def prepare_data(data):
-    """Prepare data by extracting MFCCs and returning (features, label) pairs."""
-    audio, label = data
-    mfccs = preprocess_audio(audio)  # Extract MFCCs
-    return mfccs, label  # Return the features and the label
+model.compile(
+    optimizer=tf.keras.optimizers.Adam(),
+    loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+    metrics=['accuracy'],
+)
+```
+- Optimizer: **Adam** is chosen for efficiency and robusteness.
+- Loss Functions: We use **SparseCategoricalCrossEntropy** becasue it is ideal for mutliclass classification
+- Metrics: **Accuracy** is used to monitor model performance in terms of correct predictions.
 
-# Preprocess and batch the training and validation datasets
-train_ds = train_ds.map(prepare_data).batch(32).prefetch(tf.data.AUTOTUNE)
-val_ds = val_ds.map(prepare_data).batch(32).prefetch(tf.data.AUTOTUNE)
+Next, we traing the model on the spectrogram datsaet, using ealry stopping to halt training if the model stops improving.
+
+``` python
+EPOCHS = 10
+history = model.fit(
+    train_spectrogram_ds,
+    validation_data=val_spectrogram_ds,
+    epochs=EPOCHS,
+    callbacks=[tf.keras.callbacks.EarlyStopping(verbose=1, patience=2)],
+)
 ```
 
-We are now ready to train our RNN model using the training dataset and monitor the performance with the validation dataset. Training will run for 10 epochs, but you can experiment with more epochs if needed.
+## Evaluating the Model
+
+Let's plot the training and validation loss and accuracy to see how well our model does.
+
+``` python
+metrics = history.history
+plt.figure(figsize=(16,6))
+
+# Plotting loss
+plt.subplot(1,2,1)
+plt.plot(history.epoch, metrics['loss'], metrics['val_loss'])
+plt.legend(['loss', 'val_loss'])
+plt.ylim([0, max(plt.ylim())])
+plt.xlabel('Epoch')
+plt.ylabel('Loss [CrossEntropy]')
+
+# Plotting accuracy
+plt.subplot(1,2,2)
+plt.plot(history.epoch, 100*np.array(metrics['accuracy']), 100*np.array(metrics['val_accuracy']))
+plt.legend(['accuracy', 'val_accuracy'])
+plt.ylim([0, 100])
+plt.xlabel('Epoch')
+plt.ylabel('Accuracy [%]')
+```
+
+![Val_Metrics](images/metrics.png)
+**Figure 3:** Training and Validation Loss Curves
+
+We then evaluate the model's final performance on the test dataset to understand its generalization to unseen datasets.
 
 ```python
-import matplotlib.pyplot as plt
+model.evaluate(test_spectrogram_ds, return_dict=True)
+```
+We can also use a confusion matrix to checkl how well the model did classifying each of the test commands.
 
-# Plot training and validation accuracy
-plt.plot(history.history['accuracy'], label='Train Accuracy')
-plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
-plt.xlabel('Epochs')
-plt.ylabel('Accuracy')
-plt.legend()
-plt.title('Model Accuracy')
+```python
+y_pred = model.predict(test_spectrogram_ds)
+y_pred = tf.argmax(y_pred, axis=1)
+y_true = tf.concat(list(test_spectrogram_ds.map(lambda s,lab: lab)), axis=0)
+
+confusion_mtx = tf.math.confusion_matrix(y_true, y_pred)
+plt.figure(figsize=(10, 8))
+sns.heatmap(confusion_mtx,
+            xticklabels=label_names,
+            yticklabels=label_names,
+            annot=True, fmt='g')
+plt.xlabel('Prediction')
+plt.ylabel('Label')
+plt.show()
+```
+
+![Conf_matrix](images/confmatrix.png)
+
+## Making Prediction on a Sample Audio File
+
+Finally, we test our model on an individual audio clip of someone saying "no" to see if it correclty predicst the command.
+
+```python
+x = data_dir/'no/01bb6a2a_nohash_0.wav'
+x = tf.io.read_file(str(x))
+x, sample_rate = tf.audio.decode_wav(x, desired_channels=1, desired_samples=16000,)
+x = tf.squeeze(x, axis=-1)
+waveform = x
+x = get_spectrogram(x)
+x = x[tf.newaxis,...]
+
+# Get model predictions
+prediction = model(x)
+x_labels = ['no', 'yes', 'down', 'go', 'left', 'up', 'right', 'stop']
+plt.bar(x_labels, tf.nn.softmax(prediction[0]))
+plt.title('No')
 plt.show()
 
-# Plot training and validation loss
-plt.plot(history.history['loss'], label='Train Loss')
-plt.plot(history.history['val_loss'], label='Validation Loss')
-plt.xlabel('Epochs')
-plt.ylabel('Loss')
-plt.legend()
-plt.title('Model Loss')
-plt.show()
+# Playback the original audio
+display.display(display.Audio(waveform, rate=16000))
 ```
 
-## Real-Time Speech Recognition
-Finally, let's use the trained model to predict **spoken commands** in real-time using audio input from the microphone.
-
-```python
-import sounddevice as sd
-import numpy as np
-
-def record_audio(duration=1, sr=16000):
-    """Record audio from the microphone."""
-    print("Recording...")
-    audio = sd.rec(int(duration * sr), samplerate=sr, channels=1)
-    sd.wait()  # Wait for recording to complete
-    return np.squeeze(audio)  # Remove extra dimensions
-
-def recognize_speech():
-    """Record audio and predict the spoken command."""
-    audio = record_audio()
-    mfcc_features = preprocess_audio(audio)
-    input_data = np.expand_dims(mfcc_features, axis=0)  # Reshape for model input
-    prediction = model.predict(input_data)
-    predicted_class = np.argmax(prediction)
-    print(f"Predicted Command: {predicted_class}")
-```
-
-To test the system:
-- Run the recognize_speech() function in your Python environment.
-- Speak clearly into the microphone when prompted.
-- The function will output the predicted command based on the audio input.
-
-## Notes:
-- Noise sensitivity: For better results, run the test in a quiet environment, as background noise may interefere with accuracy.
-- Model Accuracy: The accuracy of the prediction may vary based on the quality of your microphone and model training.
