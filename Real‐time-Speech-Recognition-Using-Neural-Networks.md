@@ -16,7 +16,7 @@ To generate a spectrogram:
 2. **Magnitude Calculation**: Since Fourier Transforms often yield complex values, we take the magnitude of each component to represent the strength of each frequency.
 3. **Color Mapping**: The resulting spectrogram matrix can be visualized as an image, where time runs along the x-axis and frequency on the y-axis. Color intensity represents amplitude, where brighter or darker colors indicate higher or lower frequency energy.
 
-![Spectrogram Process Diagram](https://example.com/spectrogram_image.png)  
+![Spectrogram Process Diagram](images/Spectrogram-19thC.png)  
 *Caption: Example of a Spectrogram showing frequency changes over time*
 
 #### Why Spectrograms are Useful for Audio Classification
@@ -93,7 +93,38 @@ train_ds, val_ds = tf.keras.utils.audio_dataset_from_directory(
 # Display the label names
 label_names = np.array(train_ds.class_names)
 print("Label names:", label_names)
+
+def squeeze(audio, labels):
+  audio = tf.squeeze(audio, axis=-1)
+  return audio, labels
+
+train_ds = train_ds.map(squeeze, tf.data.AUTOTUNE)
+val_ds = val_ds.map(squeeze, tf.data.AUTOTUNE)
+
+test_ds = val_ds.shard(num_shards=2, index=0)
+val_ds = val_ds.shard(num_shards=2, index=1)
+
+for example_audio, example_labels in train_ds.take(1):  
+  print(example_audio.shape)
+  print(example_labels.shape)
+
+label_names[[1,1,3,0]]
+
+plt.figure(figsize=(16, 10))
+rows = 3
+cols = 3
+n = rows * cols
+for i in range(n):
+  plt.subplot(rows, cols, i+1)
+  audio_signal = example_audio[i]
+  plt.plot(audio_signal)
+  plt.title(label_names[example_labels[i]])
+  plt.yticks(np.arange(-1.2, 1.2, 0.2))
+  plt.ylim([-1.1, 1.1])
 ```
+
+![mutliwaveform](images/mutliwaveform.png)
+**Figure 1**: Mutli waveforms
 
 ## Converting to Spectrograms
 
@@ -184,20 +215,6 @@ plt.show()
 
 
 ## Preparing Spectrogram Datasets
-
-To prepeare the data for CNN training, we need to trasnform each audio clip into a spectrogram dataset. 
-
-```python
-def make_spec_ds(ds):
-    return ds.map(
-        map_func=lambda audio, label: (get_spectrogram(audio), label),
-        num_parallel_calls=tf.data.AUTOTUNE
-    )
-
-train_spectrogram_ds = make_spec_ds(train_ds)
-val_spectrogram_ds = make_spec_ds(val_ds)
-test_spectrogram_ds = make_spec_ds(test_ds)
-```
 
 Now, we can examine the spectrograms for different examples of the dataset:
 
