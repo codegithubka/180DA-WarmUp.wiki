@@ -37,6 +37,7 @@ In the context of speech recognition, spectrograms allow us to capture critical 
 - **Fully Connected Layers**: Interpret extracted features and assign probabilities for classification.
 
 ![CNN Structure](images/41Q35ZMU.png)
+
 *Figure 2: Structure of a Convolutional Neural Network showing the flow from input to classification.*
 
 Our aim is to recognize spoken words and assign , or "classify", each audio clip to one of several pre-defined, or "labeled", categories.
