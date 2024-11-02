@@ -382,7 +382,7 @@ model.compile(
 
 Next, we train the model on the spectrogram dataset, using **early stopping** to halt training if the model stops improving. 
 
-Early stopping is a form of regularization illustrated below for clarity.
+- Early stopping is a form of regularization illustrated below for clarity.
 
 ``` python
 EPOCHS = 10
@@ -458,7 +458,7 @@ As you can see in the confusion matrix, the model is more prone to make predicti
 
 ## Making Prediction on a Sample Audio File
 
-Finally, we test our model on an individual audio clip of someone saying "no" to see if it correclty predicst the command.
+Finally, we test our model on an individual audio clip of someone saying "no" to see if it correctly predicst the command.
 
 ```python
 x = data_dir/'no/01bb6a2a_nohash_0.wav'
