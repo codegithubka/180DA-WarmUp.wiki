@@ -134,7 +134,9 @@ val_ds = val_ds.shard(num_shards=2, index=1)
 ```
 ## Visualizing Sample Audio Waveforms
 
-Let's visualize a few sample audio waveforms from the dataset to get a better understanding of the data. This plot will display a selection of audio waveforms along with their associated labels. The results are outline in **Figure 3** below.
+Let's visualize a few sample audio waveforms from the dataset to get a better understanding of the data. This plot will display a selection of audio waveforms along with their associated labels. 
+
+The results are outline in **Figure 3** below.
 
 ```python
 for example_audio, example_labels in train_ds.take(1):  
@@ -179,9 +181,9 @@ def get_spectrogram(waveform):
     spectrogram = spectrogram[..., tf.newaxis]
     return spectrogram
 ```
-- Short-Time Fourier Transform (STFT): Converts each waveform into frequency components.
-- Magnitude Calculation: We take the absolute value to keep only the magnitude of each frequency.
-- Channel Dimension: Adds a new dimension, so the spectrogram is compatible with CNNs that expect image-like data.
+- **Short-Time Fourier Transform (STFT)**: Converts each waveform into frequency components.
+- **Magnitude Calculation**: We take the absolute value to keep only the magnitude of each frequency.
+- **Channel Dimension**: Adds a new dimension, so the spectrogram is compatible with CNNs that expect image-like data.
 
 ### Apply Spectrogram Conversion to the Dataset
 
@@ -235,7 +237,7 @@ def plot_spectrogram(spectrogram, ax):
     ax.pcolormesh(X, Y, log_spec)
 ```
 
-Now lets use our function to create a combined plot of the waveform and its spectrogram for a sample command.
+Now, lets use our function to create a combined plot of the waveform and its spectrogram for a sample command.
 
 ```python
 fig, axes = plt.subplots(2, figsize=(12, 8))
@@ -289,13 +291,15 @@ train_spectrogram_ds = train_spectrogram_ds.cache().shuffle(10000).prefetch(tf.d
 val_spectrogram_ds = val_spectrogram_ds.cache().prefetch(tf.data.AUTOTUNE)
 test_spectrogram_ds = test_spectrogram_ds.cache().prefetch(tf.data.AUTOTUNE)
 ```
-- Cache: Stores data in memory after first epoch to reduce loading time.
-- Shuffle: Randomly shuffles the dataset to help with model generalizaiton.
-- Prefetch: Loads the next batchj while the current one is being processed.
+- **Cache**: Stores data in memory after first epoch to reduce loading time.
+- **Shuffle**: Randomly shuffles the dataset to help with model generalizaiton.
+- **Prefetch**: Loads the next batchj while the current one is being processed.
 
 ## Defining the CNN Artchitecture
 
-With our spectrograms ready, we can now setup a Convolutional Neural Network (CNN) to classify the audio commands. Below, we outline the model architecture designed to capture patterns in the spectrograms and differentiate between various commands.
+With our spectrograms ready, we can now setup a Convolutional Neural Network (CNN) to classify the audio commands. 
+
+Below, we outline the model architecture designed to capture patterns in the spectrograms and differentiate between various commands.
 
 ```python
 input_shape = example_spectrograms.shape[1:]
@@ -348,14 +352,14 @@ After running this cell, you should see something like this:
 └─────────────────────────────────┴────────────────────────┴───────────────┘
 </pre>
 
-Explanation:
+**Explanation**
 
-1. Normalization Layer: Scales pixels values to improve model convergence.
-2. Convolutional Layers:
-    - Two convolutional layers (Conv2D) extract features from spectrogram images, with ReLU (a threshold operation) as the activation function.
-    - MaxPooling2D redcuces the spatial dimensions, helping the model focus on important features.
-    - Dropout layers prevent overfitting by randomly disbaling neurons during training.
-3. Fully Connected (Dense) Layers:
+1. **Normalization Layer**: Scales pixels values to improve model convergence.
+2. **Convolutional Layers**:
+    - Two convolutional layers `Conv2D` extract features from spectrogram images, with **ReLU** (a threshold operation) as the activation function.
+    - `MaxPooling2D` redcuces the spatial dimensions, helping the model focus on important features.
+    - `Dropout` layers prevent overfitting by randomly disbaling neurons during training.
+3. **Fully Connected (Dense) Layers**:
     - Flatten layers converts the 2D matrix to a vector.
     - A dense layer with 128 neurons captures more abstract patterns.
 
@@ -363,7 +367,7 @@ This CNN architecture is designed to capture the distinct audio patterns in each
 
 ## Model Training
 
-We start by compiling the model with an optimizer, loss function and metrics. These components are essential for configuring the learning process before training.
+We start by compiling the model with an **optimizer, loss function and metrics**. These components are essential for configuring the learning process before training.
 
 ```python
 model.compile(
@@ -372,11 +376,13 @@ model.compile(
     metrics=['accuracy'],
 )
 ```
-- Optimizer: **Adam** is chosen for efficiency and robusteness.
-- Loss Functions: We use **SparseCategoricalCrossEntropy** becasue it is ideal for mutliclass classification
-- Metrics: **Accuracy** is used to monitor model performance in terms of correct predictions.
+- **Optimizer**: `Adam` is chosen for efficiency and robusteness.
+- **Loss Functions**: We use `SparseCategoricalCrossEntropy` becasue it is ideal for mutliclass classification
+- **Metrics**: `Accuracy` is used to monitor model performance in terms of correct predictions.
 
-Next, we train the model on the spectrogram dataset, using early stopping to halt training if the model stops improving. Early stopping is a form of regularization illustrated below for clarity.
+Next, we train the model on the spectrogram dataset, using **early stopping** to halt training if the model stops improving. 
+
+Early stopping is a form of regularization illustrated below for clarity.
 
 ``` python
 EPOCHS = 10
