@@ -9,7 +9,7 @@ This tutorial demonstrates how to create a simple ASR system using **TensorFlow*
 
 Spectrograms are a visual representation of the frequency content of a signal over time. They are particularly useful for analyzing audio signals, such as speech or music, because they show how different frequency components (like pitch and tone) vary over the duration of the sound.
 
-Steps to create a Spectrogram
+**Steps to create a Spectrogram:**
 
 1. Convert Time Domain to Frequency Domain
     - Apply a Short-Time-Fourier Transform (STFT) to the audio waveform
@@ -238,7 +238,7 @@ def plot_spectrogram(spectrogram, ax):
     ax.pcolormesh(X, Y, log_spec)
 ```
 
-Now, lets use our function to create a combined plot of the waveform and its spectrogram for a sample command.
+Now, let's use our function to create a combined plot of the waveform and its spectrogram for a sample command.
 
 ```python
 fig, axes = plt.subplots(2, figsize=(12, 8))
@@ -459,36 +459,6 @@ plt.show()
 *Figure 9: Confusion Matrix*
 
 As you can see in the confusion matrix, the model is more prone to make prediction errors for similar words such as "no" and "go". This suggests that certain commands might require additional tuning, perhaps with more training data or by enhancing the preprocessing steps to capture subtle differences in similar audio signals.
-
-## Making Prediction on a Sample Audio File
-
-Finally, we test our model on an individual audio clip of someone saying "no" to see if it correctly predicst the command.
-
-```python
-x = data_dir/'no/01bb6a2a_nohash_0.wav'
-x = tf.io.read_file(str(x))
-x, sample_rate = tf.audio.decode_wav(x, desired_channels=1, desired_samples=16000,)
-x = tf.squeeze(x, axis=-1)
-waveform = x
-x = get_spectrogram(x)
-x = x[tf.newaxis,...]
-
-# Get model predictions
-prediction = model(x)
-x_labels = ['no', 'yes', 'down', 'go', 'left', 'up', 'right', 'stop']
-plt.bar(x_labels, tf.nn.softmax(prediction[0]))
-plt.title('No')
-plt.show()
-
-# Playback the original audio
-display.display(display.Audio(waveform, rate=16000))
-```
-
-![output](images/output.png)
-
-*Figure 10: Prediction Output - Bar plot of prediction probabilities for the command "no"*
-
-As output suggests, your model should have recorgnized the command as "no"!
 
 ## References
 
