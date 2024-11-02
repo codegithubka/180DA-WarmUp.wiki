@@ -214,12 +214,12 @@ for i in range(n):
     plt.yticks(np.arange(-1.2, 1.2, 0.2))
     plt.ylim([-1.1, 1.1])
 ```
-![Spectrograms][images/mutliwavforms.png]
+![Spectrograms](images/mutliwavforms.png)
 *Figure 4: Mutliple Command Waveforms
 
 ### Display Sample Waveform and Spectrogram with Audio Playback
 
-Here, we analyze and listen to three examples to understand the trasnformation.
+Here, we analyze and listen to three examples to understand the transformation.
 
 ```python
 for i in range(3):
@@ -299,7 +299,7 @@ plt.show()
 ```
 ![Mutliple Spectrograms](images/mutlspect.png)
 
-## Optimizing Data Loading with Caching and Prefecthing
+## Optimizing Data Loading with Caching and Prefetching
 
 To speed up the training process, we use TensorFlow's caching and prefacing capabilities, which enable efficient data loading.
 
