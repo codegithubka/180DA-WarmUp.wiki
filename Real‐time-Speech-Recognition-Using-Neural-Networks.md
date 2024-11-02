@@ -23,7 +23,7 @@ Steps to create a Spectrogram
 In the figure below (Fig. 1), we can see an example of a simple spectrogram.
 
 ![Spectrogram Process Diagram](images/Spectrogram-19thC.png)  
-*Caption: Example of a Spectrogram showing frequency changes over time*
+*Figure 1: Example of a Spectrogram showing frequency changes over time*
 
 In the context of ASR, spectrograms allow us to capture critical inforrmation abou the audio signal. Convolutional Neural Netowrks (CNNs) can process these spectrograms similar to image processing, leveraging their spatial pattern-recognition capabilites.
 
@@ -38,7 +38,7 @@ In the context of ASR, spectrograms allow us to capture critical inforrmation ab
 3. **Fully Connected Layers**: Interpret extracted features and assign probabilities for classification.
 
 ![CNN Structure](images/41Q35ZMU.png)
-*Figure: Structure of a Convolutional Neural Network showing the flow from input to classification.*
+*Figure 2: Structure of a Convolutional Neural Network showing the flow from input to classification.*
 
 ## Setup and Dependencies
 
@@ -59,7 +59,7 @@ from IPython import display
 
 ## Download and Prepare Dataset
 
-We use TensorFlow's get **get_file** function to download the Mini Speech Commands dataset if it's not already in the specified directory.
+We use TensorFlow's `get_file` function to download the Mini Speech Commands dataset if it's not already in the specified directory.
 
 ```python
 # Define the dataset path
@@ -108,6 +108,8 @@ After loading the dataset, we can print the class (command) names to ensure they
 label_names = np.array(train_ds.class_names)
 print("Label names:", label_names)
 ```
+`Commands: ['right' 'go' 'no' 'left' 'stop' 'up' 'down' 'yes']`
+
 ## Squeeze the Audio Tensor Dimensions
 
 The audio files may have unnecessary extra dimensions. We can use the `squeeze` function to remove the extra dimensions for consistency.
@@ -123,7 +125,7 @@ val_ds = val_ds.map(squeeze, tf.data.AUTOTUNE)
 
 ## Creating a Test Set
 
-To ensure a proper evaluation after training, we plit the validation set in half to create a separate test set.
+To ensure a proper evaluation after training, we split the validation set in half to create a separate test set.
 
 ```python
 
@@ -132,7 +134,7 @@ val_ds = val_ds.shard(num_shards=2, index=1)
 ```
 ## Visualizing Sample Audio Waveforms
 
-Let's visualize a few sample audio waveforms from the dataset to get a better understanding of the data. This plot will display a selection of audio waveforms along with their associated labels. The results are displayed in Figure 2.
+Let's visualize a few sample audio waveforms from the dataset to get a better understanding of the data. This plot will display a selection of audio waveforms along with their associated labels. The results are outline in **Figure 3** below.
 
 ```python
 for example_audio, example_labels in train_ds.take(1):  
@@ -155,7 +157,7 @@ for i in range(n):
 ```
 
 ![mutliwaveform](images/mutliwavforms.png)
-*Figure 2: Mutliple Waveforms of the Dataset
+*Figure 3: Mutliple Waveforms of the Dataset
 
 ## Converting to Spectrograms
 
@@ -212,12 +214,12 @@ for i in range(n):
     plt.yticks(np.arange(-1.2, 1.2, 0.2))
     plt.ylim([-1.1, 1.1])
 ```
-![Spectrograms][images/multiwavforms.png]
-*Figure: Mutliple Command Waveforms
+![Spectrograms][images/mutliwavforms.png]
+*Figure 4: Mutliple Command Waveforms
 
 ### Display Sample Waveform and Spectrogram with Audio Playback
 
-Here we analyze and listen to three examples to understand the trasnformation.
+Here, we analyze and listen to three examples to understand the trasnformation.
 
 ```python
 for i in range(3):
@@ -235,7 +237,7 @@ Note: `display.Audio` allows us to listen to each sample.
 
 ### Plotting the Spectrogram and Waveform
 
-We define a `plot_spectrogram` function to visualize frequency components over time.
+We can also define a `plot_spectrogram` function to visualize frequency components over time.
 
 ```python
 def plot_spectrogram(spectrogram, ax):
@@ -272,7 +274,7 @@ plt.show()
 ```
     
 ![MutlSpect](images/spect.png)
-**Figure 2:** Waveform and Spectrogram for 'Right" command.
+*Figure 5: Waveform and Spectrogram for 'Right" command.
 
 ### Visualizing Mutliple Spectrograms
 
@@ -297,9 +299,9 @@ plt.show()
 ```
 ![Mutliple Spectrograms](images/mutlspect.png)
 
-## Optimizing Data Loading with Cahcing and Prefecthing
+## Optimizing Data Loading with Caching and Prefecthing
 
-To speed up the training process, we use TensorFlow's caching and prefacing capabilities, which eanble efficient data loading.
+To speed up the training process, we use TensorFlow's caching and prefacing capabilities, which enable efficient data loading.
 
 ```python
 train_spectrogram_ds = train_spectrogram_ds.cache().shuffle(10000).prefetch(tf.data.AUTOTUNE)
@@ -312,7 +314,7 @@ test_spectrogram_ds = test_spectrogram_ds.cache().prefetch(tf.data.AUTOTUNE)
 
 ## Defining the CNN Artchitecture
 
-With out spectrograms ready, we can now setup a Convolutional Neural Network (CNN) to classify the audio commands. Below, we outline the model architecture designed to capture patterns in the spectrograms and differentiate between various commands.
+With our spectrograms ready, we can now setup a Convolutional Neural Network (CNN) to classify the audio commands. Below, we outline the model architecture designed to capture patterns in the spectrograms and differentiate between various commands.
 
 ```python
 input_shape = example_spectrograms.shape[1:]
@@ -339,17 +341,42 @@ model = models.Sequential([
 ])
 model.summary()
 ```
+After running this cell, you should see something like this:
+<pre style="white-space:pre;overflow-x:auto;line-height:normal;font-family:Menlo,'DejaVu Sans Mono',consolas,'Courier New',monospace">┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━┓
+┃<span style="font-weight: bold"> Layer (type)                    </span>┃<span style="font-weight: bold"> Output Shape           </span>┃<span style="font-weight: bold">       Param # </span>┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━┩
+│ resizing_3 (<span style="color: #0087ff; text-decoration-color: #0087ff">Resizing</span>)           │ (<span style="color: #00d7ff; text-decoration-color: #00d7ff">None</span>, <span style="color: #00af00; text-decoration-color: #00af00">32</span>, <span style="color: #00af00; text-decoration-color: #00af00">32</span>, <span style="color: #00af00; text-decoration-color: #00af00">1</span>)      │             <span style="color: #00af00; text-decoration-color: #00af00">0</span> │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ normalization_3 (<span style="color: #0087ff; text-decoration-color: #0087ff">Normalization</span>) │ (<span style="color: #00d7ff; text-decoration-color: #00d7ff">None</span>, <span style="color: #00af00; text-decoration-color: #00af00">32</span>, <span style="color: #00af00; text-decoration-color: #00af00">32</span>, <span style="color: #00af00; text-decoration-color: #00af00">1</span>)      │             <span style="color: #00af00; text-decoration-color: #00af00">3</span> │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ conv2d_6 (<span style="color: #0087ff; text-decoration-color: #0087ff">Conv2D</span>)               │ (<span style="color: #00d7ff; text-decoration-color: #00d7ff">None</span>, <span style="color: #00af00; text-decoration-color: #00af00">30</span>, <span style="color: #00af00; text-decoration-color: #00af00">30</span>, <span style="color: #00af00; text-decoration-color: #00af00">32</span>)     │           <span style="color: #00af00; text-decoration-color: #00af00">320</span> │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ conv2d_7 (<span style="color: #0087ff; text-decoration-color: #0087ff">Conv2D</span>)               │ (<span style="color: #00d7ff; text-decoration-color: #00d7ff">None</span>, <span style="color: #00af00; text-decoration-color: #00af00">28</span>, <span style="color: #00af00; text-decoration-color: #00af00">28</span>, <span style="color: #00af00; text-decoration-color: #00af00">64</span>)     │        <span style="color: #00af00; text-decoration-color: #00af00">18,496</span> │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ max_pooling2d_3 (<span style="color: #0087ff; text-decoration-color: #0087ff">MaxPooling2D</span>)  │ (<span style="color: #00d7ff; text-decoration-color: #00d7ff">None</span>, <span style="color: #00af00; text-decoration-color: #00af00">14</span>, <span style="color: #00af00; text-decoration-color: #00af00">14</span>, <span style="color: #00af00; text-decoration-color: #00af00">64</span>)     │             <span style="color: #00af00; text-decoration-color: #00af00">0</span> │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_6 (<span style="color: #0087ff; text-decoration-color: #0087ff">Dropout</span>)             │ (<span style="color: #00d7ff; text-decoration-color: #00d7ff">None</span>, <span style="color: #00af00; text-decoration-color: #00af00">14</span>, <span style="color: #00af00; text-decoration-color: #00af00">14</span>, <span style="color: #00af00; text-decoration-color: #00af00">64</span>)     │             <span style="color: #00af00; text-decoration-color: #00af00">0</span> │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ flatten_3 (<span style="color: #0087ff; text-decoration-color: #0087ff">Flatten</span>)             │ (<span style="color: #00d7ff; text-decoration-color: #00d7ff">None</span>, <span style="color: #00af00; text-decoration-color: #00af00">12544</span>)          │             <span style="color: #00af00; text-decoration-color: #00af00">0</span> │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_6 (<span style="color: #0087ff; text-decoration-color: #0087ff">Dense</span>)                 │ (<span style="color: #00d7ff; text-decoration-color: #00d7ff">None</span>, <span style="color: #00af00; text-decoration-color: #00af00">128</span>)            │     <span style="color: #00af00; text-decoration-color: #00af00">1,605,760</span> │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dropout_7 (<span style="color: #0087ff; text-decoration-color: #0087ff">Dropout</span>)             │ (<span style="color: #00d7ff; text-decoration-color: #00d7ff">None</span>, <span style="color: #00af00; text-decoration-color: #00af00">128</span>)            │             <span style="color: #00af00; text-decoration-color: #00af00">0</span> │
+├─────────────────────────────────┼────────────────────────┼───────────────┤
+│ dense_7 (<span style="color: #0087ff; text-decoration-color: #0087ff">Dense</span>)                 │ (<span style="color: #00d7ff; text-decoration-color: #00d7ff">None</span>, <span style="color: #00af00; text-decoration-color: #00af00">8</span>)              │         <span style="color: #00af00; text-decoration-color: #00af00">1,032</span> │
+└─────────────────────────────────┴────────────────────────┴───────────────┘
+</pre>
 
 Explanation:
 
-1. Normalization Layer: Scales pixels values to imrpove mpodel convergence
+1. Normalization Layer: Scales pixels values to improve model convergence.
 2. Convolutional Layers:
-    - Two convolutional layers (Conv2D) extract features from spectrogram images, with ReLU as the activation function
+    - Two convolutional layers (Conv2D) extract features from spectrogram images, with ReLU (a threshold operation) as the activation function.
     - MaxPooling2D redcuces the spatial dimensions, helping the model focus on important features.
     - Dropout layers prevent overfitting by randomly disbaling neurons during training.
 3. Fully Connected (Dense) Layers:
     - Flatten layers converts the 2D matrix to a vector.
-    - A dense layer with 128 neruons captures more abstract patterns
+    - A dense layer with 128 neurons captures more abstract patterns.
 
 This CNN architecture is designed to capture the distinct audio patterns in each spectrogram and classify the commands accurately.
 
@@ -368,7 +395,7 @@ model.compile(
 - Loss Functions: We use **SparseCategoricalCrossEntropy** becasue it is ideal for mutliclass classification
 - Metrics: **Accuracy** is used to monitor model performance in terms of correct predictions.
 
-Next, we traing the model on the spectrogram datsaet, using ealry stopping to halt training if the model stops improving.
+Next, we train the model on the spectrogram dataset, using early stopping to halt training if the model stops improving. Early stopping is a form of regularization illustrated below for clarity.
 
 ``` python
 EPOCHS = 10
@@ -379,10 +406,15 @@ history = model.fit(
     callbacks=[tf.keras.callbacks.EarlyStopping(verbose=1, patience=2)],
 )
 ```
+**Note**: Epoch refers to the one entire passing of training data through the algorithm. It is a hyperparameter that determines the process of training in our model.
+
+![EarlyStop](images/earlystop.png)
+*Figure 6: Early Stopping Callback Function
+
 
 ## Evaluating the Model
 
-To assess the model performane, we plot the training and validation loss and accuracy over epochs. This gives us a clear view of how well the model learns and generalizes.
+To assess the model performance, we plot the training and validation loss and accuracy over epochs. This gives us a clear view of how well the model learns and generalizes.
 
 ``` python
 metrics = history.history
@@ -413,6 +445,7 @@ After training, we evaluate the model's performance on the test dataset to check
 ```python
 model.evaluate(test_spectrogram_ds, return_dict=True)
 ```
+
 To analyze classification results in more detail, we can create a confusion matrix, which shows the frequency of correct and incorrect predictions for each command class.
 
 ```python
@@ -458,4 +491,4 @@ display.display(display.Audio(waveform, rate=16000))
 ```
 
 ![output](images/output.png)
-*Figure: Prediction Output - Bar plot of prediction probabilities for the command "no".
+*Figure 7: Prediction Output - Bar plot of prediction probabilities for the command "no".
