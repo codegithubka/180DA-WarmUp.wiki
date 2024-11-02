@@ -9,29 +9,36 @@ This tutorial demonstrates how to create a simple ASR system using **TensorFlow*
 
 Spectrograms are a visual representation of the frequency content of a signal over time. They are particularly useful for analyzing audio signals, such as speech or music, because they show how different frequency components (like pitch and tone) vary over the duration of the sound.
 
-#### How Spectrograms are Created
-To generate a spectrogram:
+Steps to create a Spectrogram
 
-1. **Convert the Signal**: The audio waveform, initially represented in the time domain, is converted to the frequency domain using the Short-Time Fourier Transform (STFT). This process essentially breaks down the audio signal into small segments, computes the Fourier Transform on each segment, and then assembles these frequency components over time.
-2. **Magnitude Calculation**: Since Fourier Transforms often yield complex values, we take the magnitude of each component to represent the strength of each frequency.
-3. **Color Mapping**: The resulting spectrogram matrix can be visualized as an image, where time runs along the x-axis and frequency on the y-axis. Color intensity represents amplitude, where brighter or darker colors indicate higher or lower frequency energy.
+1. Convert Time Domain to Frequency Domain
+    - Apply a Short-Time-Fourier Transform (STFT) to the audio waveform
+    - Breaks down the audio signal to small segments and compute frequencies for each segment.
+2. Calculate Magntitude
+    - Since FTs produce complex numbers, we want to take the magnitude to represent frequency strengths
+3. Color Mapping:
+    - Time runs along the x-axis, and frequency along the y-axis
+    - Color ontenbsity represents amplitude
+
+In the figure below (Fig. 1), we can see an example of a simple spectrogram.
 
 ![Spectrogram Process Diagram](images/Spectrogram-19thC.png)  
 *Caption: Example of a Spectrogram showing frequency changes over time*
 
-#### Why Spectrograms are Useful for Audio Classification
-By transforming audio into a spectrogram, we capture frequency characteristics over time, making it possible to interpret patterns like pitch variations, intensity, and rhythm. Convolutional Neural Networks (CNNs) excel at identifying spatial hierarchies within images, making spectrograms an ideal input. Instead of analyzing raw audio, the CNN can leverage the spectrogram as a structured, image-like input that captures the essential acoustic properties of speech commands or other sounds.
+In the context of ASR, spectrograms allow us to capture critical inforrmation abou the audio signal. Convolutional Neural Netowrks (CNNs) can process these spectrograms similar to image processing, leveraging their spatial pattern-recognition capabilites.
 
+## Convolutional Neural Networks (CNNs)
 
-## Backrgound on Convolutional Neural Networks (CNNs)
+**What are CNNs?**
+- CNNs are a type of neural network widely used in image recognition. This type of neural network excels in identifying spatial patterns, such as edges and textures in data.
 
-Convolutional Neural Networks (CNNs) are commonly used in image recognition tasks because they excel at recognizing spatial patterns, like edges and textures, in data. This spatial pattern recognition is key when working with spectrograms since they visually represent frequency changes over time, similar to images. Here’s a quick overview of CNN layers typically used in these models:
+**Key Components:**
+1. **Convolutional Layers**: Identify local features in the input (e.g., patterns in a spectrogram).
+2. **Pooling Layers**: Reduce dimensionality and emphasize important features.
+3. **Fully Connected Layers**: Interpret extracted features and assign probabilities for classification.
 
-- Convolutional layer: Detect local features such as patterns in frequency over time that are chracteristric of certain commands
-- Pooling layer: Reduces dimensiolality of the spectrogram and reduces risk of overfitting
-- Full-connected layer: Interpret the detected features and assign probabilities to each class
-- Normalization layer: Adjust values in spectrogram for convergence and ensures data consistency
-
+![CNN Structure](images/41Q35ZMU.png)
+*Figure: Structure of a Convolutional Neural Network showing the flow from input to classification.*
 
 ## Setup and Dependencies
 
@@ -77,7 +84,9 @@ print('Commands:', commands)
 
 ## Load the Dataset and Create Train/Validation Splits
 
-TensorFlow's **audio_dataset_from_directory** simplifies loading audio files directly from directories and labels them based on folder names. We split the dataset for training and validation.
+TensorFlow's `audio_dataset_from_directory` simplifies loading audio files directly from directories and labels them based on folder names. We split the dataset for training and validation.
+
+Let's begin! The following code loads the audio files from the specified directory, splits them into training and validation sets, and sets each audio file’s length to 1 second (16,000 samples).
 
 ```python
 # Load audio dataset and split it into training and validation sets
@@ -90,20 +99,42 @@ train_ds, val_ds = tf.keras.utils.audio_dataset_from_directory(
     subset='both'
 )
 
-# Display the label names
+```
+
+After loading the dataset, we can print the class (command) names to ensure they were loaded correctly.
+
+```python
+#Display the label names
 label_names = np.array(train_ds.class_names)
 print("Label names:", label_names)
+```
+## Squeeze the Audio Tensor Dimensions
 
+The audio files may have unnecessary extra dimensions. We can use the `squeeze` function to remove the extra dimensions for consistency.
+
+```python
 def squeeze(audio, labels):
   audio = tf.squeeze(audio, axis=-1)
   return audio, labels
 
 train_ds = train_ds.map(squeeze, tf.data.AUTOTUNE)
 val_ds = val_ds.map(squeeze, tf.data.AUTOTUNE)
+```
+
+## Creating a Test Set
+
+To ensure a proper evaluation after training, we plit the validation set in half to create a separate test set.
+
+```python
 
 test_ds = val_ds.shard(num_shards=2, index=0)
 val_ds = val_ds.shard(num_shards=2, index=1)
+```
+## Visualizing Sample Audio Waveforms
 
+Let's visualize a few sample audio waveforms from the dataset to get a better understanding of the data. This plot will display a selection of audio waveforms along with their associated labels. The results are displayed in Figure 2.
+
+```python
 for example_audio, example_labels in train_ds.take(1):  
   print(example_audio.shape)
   print(example_labels.shape)
@@ -124,11 +155,15 @@ for i in range(n):
 ```
 
 ![mutliwaveform](images/mutliwavforms.png)
-**Figure 1**: Mutli Waveforms
+*Figure 2: Mutliple Waveforms of the Dataset
 
 ## Converting to Spectrograms
 
 To train a CNN, we need to convert the audio waveforms into spectrograms, which represent frequency over time.
+
+### Define the Spectrogram Conversion Function
+
+We start by defining the `get_spectrogram` function, which will transform each audio waveform into a spectrogram.
 
 ```python
 def get_spectrogram(waveform):
@@ -142,8 +177,13 @@ def get_spectrogram(waveform):
     spectrogram = spectrogram[..., tf.newaxis]
     return spectrogram
 ```
+- Short-Time Fourier Transform (STFT): Converts each waveform into frequency components.
+- Magnitude Calculation: We take the absolute value to keep only the magnitude of each frequency.
+- Channel Dimension: Adds a new dimension, so the spectrogram is compatible with CNNs that expect image-like data.
 
-We'll apply the function to each waveform in the dataset.
+### Apply Spectrogram Conversion to the Dataset
+
+Next, we apply our function to each audio waveform in the training and valiation datasets using `make_spec_ds`. This funtion maps the transformation across the dataset.
 
 ```python
 def make_spec_ds(ds):
@@ -151,13 +191,33 @@ def make_spec_ds(ds):
         map_func=lambda audio, label: (get_spectrogram(audio), label),
         num_parallel_calls=tf.data.AUTOTUNE
     )
-
-# Convert the training and validation sets to spectrograms
-train_spectrogram_ds = make_spec_ds(train_ds)
-val_spectrogram_ds = make_spec_ds(val_ds)
 ```
-## Exploring Waveforms and Spectrograms for Audio Samples
-In this section, we analyze individual samples from the dataset by examining both their waveforms and corresponding spectrograms.
+
+## Exploring the Waveforms and Spectrograms for Audio Samples
+
+### Visualizing Multiple Waveforms
+
+To understand the dataset, let's first examine several waveform samples. Each waveform represents a command (e.g. "go", "yes", etc.)
+
+```python
+plt.figure(figsize=(16, 10))
+rows = 3
+cols = 3
+n = rows * cols
+for i in range(n):
+    plt.subplot(rows, cols, i + 1)
+    audio_signal = example_audio[i]
+    plt.plot(audio_signal)
+    plt.title(label_names[example_labels[i]])
+    plt.yticks(np.arange(-1.2, 1.2, 0.2))
+    plt.ylim([-1.1, 1.1])
+```
+![Spectrograms][images/multiwavforms.png]
+*Figure: Mutliple Command Waveforms
+
+### Display Sample Waveform and Spectrogram with Audio Playback
+
+Here we analyze and listen to three examples to understand the trasnformation.
 
 ```python
 for i in range(3):
@@ -171,10 +231,11 @@ for i in range(3):
     print('Audio playback')
     display.display(display.Audio(waveform, rate=16000))  # Plays the audio
 ```
+Note: `display.Audio` allows us to listen to each sample.
 
-**display_audio**: provides an option to listen to each sample!
+### Plotting the Spectrogram and Waveform
 
-To visualize the spectrogram, we plot the frequency components over time. The plot reveals the intensity of each frequency component, which our CNN will use to classify commands.
+We define a `plot_spectrogram` function to visualize frequency components over time.
 
 ```python
 def plot_spectrogram(spectrogram, ax):
@@ -192,7 +253,7 @@ def plot_spectrogram(spectrogram, ax):
     ax.pcolormesh(X, Y, log_spec)
 ```
 
-Now, we can plot the spectrogram and waveform for a sample command. This dual visualization will help us understand the data our model will process.
+Now lets use our function to create a combined plot of the waveform and its spectrogram for a sample command.
 
 ```python
 fig, axes = plt.subplots(2, figsize=(12, 8))
@@ -209,21 +270,20 @@ axes[1].set_title('Spectrogram')
 plt.suptitle(label.title())
 plt.show()
 ```
+    
+![MutlSpect](images/spect.png)
+**Figure 2:** Waveform and Spectrogram for 'Right" command.
 
-![W&S](images/spect.png)
-**Figure 1:** Waveform and Spectrogram for the spoken command "Right".
+### Visualizing Mutliple Spectrograms
 
-
-## Preparing Spectrogram Datasets
-
-Now, we can examine the spectrograms for different examples of the dataset:
+Finally, let's look at several spectrograms from the dataset to get a broader view of the data the model will be trained on.
 
 ```python
 for example_spectrograms, example_spect_labels in train_spectrogram_ds.take(1):
     break
 rows = 3
 cols = 3
-n = rows*cols
+n = rows * cols
 fig, axes = plt.subplots(rows, cols, figsize=(16, 9))
 
 for i in range(n):
@@ -235,9 +295,7 @@ for i in range(n):
 
 plt.show()
 ```
-
-![MutlSpect](images/mutlspect.png)
-**Figure 2:** Mutliple Command Spectrograms
+![Mutliple Spectrograms](images/mutlspect.png)
 
 ## Optimizing Data Loading with Cahcing and Prefecthing
 
@@ -254,7 +312,7 @@ test_spectrogram_ds = test_spectrogram_ds.cache().prefetch(tf.data.AUTOTUNE)
 
 ## Defining the CNN Artchitecture
 
-Now that we have the preprocessed spectrograms, we can set up a CNN to classify audio commands.
+With out spectrograms ready, we can now setup a Convolutional Neural Network (CNN) to classify the audio commands. Below, we outline the model architecture designed to capture patterns in the spectrograms and differentiate between various commands.
 
 ```python
 input_shape = example_spectrograms.shape[1:]
@@ -283,14 +341,17 @@ model.summary()
 ```
 
 Explanation:
+
 1. Normalization Layer: Scales pixels values to imrpove mpodel convergence
-2. Convolutional Layer:
+2. Convolutional Layers:
     - Two convolutional layers (Conv2D) extract features from spectrogram images, with ReLU as the activation function
     - MaxPooling2D redcuces the spatial dimensions, helping the model focus on important features.
     - Dropout layers prevent overfitting by randomly disbaling neurons during training.
-3. Dense Layer:
+3. Fully Connected (Dense) Layers:
     - Flatten layers converts the 2D matrix to a vector.
     - A dense layer with 128 neruons captures more abstract patterns
+
+This CNN architecture is designed to capture the distinct audio patterns in each spectrogram and classify the commands accurately.
 
 ## Model Training
 
@@ -321,7 +382,7 @@ history = model.fit(
 
 ## Evaluating the Model
 
-Let's plot the training and validation loss and accuracy to see how well our model does.
+To assess the model performane, we plot the training and validation loss and accuracy over epochs. This gives us a clear view of how well the model learns and generalizes.
 
 ``` python
 metrics = history.history
@@ -344,15 +405,15 @@ plt.xlabel('Epoch')
 plt.ylabel('Accuracy [%]')
 ```
 
-![Val_Metrics](images/metrics.png)
-**Figure 3:** Training and Validation Loss Curves
+![Val_Metrics](images/val_train_acc_loss.png)
+*Figure: Training and Validation Loss Curves
 
-We then evaluate the model's final performance on the test dataset to understand its generalization to unseen datasets.
+After training, we evaluate the model's performance on the test dataset to check how well it generalizes to new, unseen data.
 
 ```python
 model.evaluate(test_spectrogram_ds, return_dict=True)
 ```
-We can also use a confusion matrix to checkl how well the model did classifying each of the test commands.
+To analyze classification results in more detail, we can create a confusion matrix, which shows the frequency of correct and incorrect predictions for each command class.
 
 ```python
 y_pred = model.predict(test_spectrogram_ds)
@@ -396,3 +457,5 @@ plt.show()
 display.display(display.Audio(waveform, rate=16000))
 ```
 
+![output](images/output.png)
+*Figure: Prediction Output - Bar plot of prediction probabilities for the command "no".
