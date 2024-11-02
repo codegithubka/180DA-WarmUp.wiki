@@ -19,7 +19,7 @@ Spectrograms are a visual representation of the frequency content of a signal ov
     - Time runs along the x-axis, and frequency along the y-axis.
     - Color intensity represents amplitude.
 
-In Figure 1 below, we can see an example of a simple spectrogram.
+In Figure 1 below, you can see an example of a simple spectrogram.
 
 ![Spectrogram Process Diagram](images/Spectrogram-19thC.png)  
 *Figure 1: Example of a Spectrogram showing frequency changes over time*
@@ -40,7 +40,7 @@ In the context of speech recognition, spectrograms allow us to capture critical 
 
 *Figure 2: Structure of a Convolutional Neural Network showing the flow from input to classification.*
 
-Our aim is to recognize spoken words and assign , or "classify", each audio clip to one of several pre-defined, or "labeled", categories.
+Our aim is to recognize spoken words and assign, or "classify", each audio clip to one of several pre-defined, or "labeled", categories.
 
 ## About TensorFlow
 TensorFlow is an open-source machine learning library developed by Google. It is widely used for creating machine learning models, including deep learning model such as speech recognition. If you are interested in learning more about TensorFlow, visit the [official TensorFlow documentation](https://www.tensorflow.org/)
