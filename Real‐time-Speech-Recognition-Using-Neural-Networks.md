@@ -484,3 +484,26 @@ display.display(display.Audio(waveform, rate=16000))
 *Figure 10: Prediction Output - Bar plot of prediction probabilities for the command "no"*
 
 As output suggests, your model should have recorgnized the command as "no"!
+
+## References
+
+1. **TensorFlow Audio Tutorial**  
+   *"Simple Audio Recognition: Recognizing Keywords."* TensorFlow, [https://www.tensorflow.org/tutorials/audio/simple_audio#setup](https://www.tensorflow.org/tutorials/audio/simple_audio#setup).
+
+2. **ScienceDirect on Spectrograms**  
+   *"Spectrogram."* ScienceDirect, [https://www.sciencedirect.com/topics/engineering/spectrogram](https://www.sciencedirect.com/topics/engineering/spectrogram).
+
+3. **Spectrogram - Wikipedia**  
+   *"Spectrogram."* Wikipedia, The Free Encyclopedia, Wikimedia Foundation, [https://en.wikipedia.org/wiki/Spectrogram](https://en.wikipedia.org/wiki/Spectrogram).
+
+4. **Waveform Analysis Paper**  
+   Balaji, V., and G. Sadashivappa. *"Waveform Analysis and Feature Extraction from Speech Data of Dysarthric Persons."* 2019 6th International Conference on Signal Processing and Integrated Networks (SPIN), IEEE, 2019, pp. 955–960. doi:10.1109/SPIN.2019.8711768.
+
+5. **Image of CNN Structure**  
+   *"Image of CNN Structure."* ImageKit, [https://ik.imagekit.io/upgrad1/abroad-images/imageCompo/images/41Q35ZMU.png?pr-true](https://ik.imagekit.io/upgrad1/abroad-images/imageCompo/images/41Q35ZMU.png?pr-true).
+
+6. **SpeechRecognition Library on PyPI**  
+   *"SpeechRecognition."* PyPI, [https://pypi.org/project/SpeechRecognition/](https://pypi.org/project/SpeechRecognition/).
+
+7. **Deepgram - Python Audio Libraries**  
+   *"Best Python Audio Libraries for Speech Recognition in 2023."* Deepgram, [https://deepgram.com/learn/best-python-audio-libraries-for-speech-recognition-in-2023](https://deepgram.com/learn/best-python-audio-libraries-for-speech-recognition-in-2023).
