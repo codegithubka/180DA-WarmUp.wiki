@@ -218,9 +218,9 @@ for i in range(3):
 ```
 Note: `display.Audio` allows us to listen to each sample.
 
-### Plotting the Spectrogram and Waveform
+### Visualizing Spectrograms
 
-We can also define a `plot_spectrogram` function to visualize frequency components over time.
+We define a `plot_spectrogram` function to visualize frequency components over time.
 
 ```python
 def plot_spectrogram(spectrogram, ax):
@@ -238,31 +238,7 @@ def plot_spectrogram(spectrogram, ax):
     ax.pcolormesh(X, Y, log_spec)
 ```
 
-Now, let's use our function to create a combined plot of the waveform and its spectrogram for a sample command.
-
-```python
-fig, axes = plt.subplots(2, figsize=(12, 8))
-timescale = np.arange(waveform.shape[0])
-
-# Plot waveform
-axes[0].plot(timescale, waveform.numpy())
-axes[0].set_title('Waveform')
-axes[0].set_xlim([0, 16000])
-
-# Plot spectrogram
-plot_spectrogram(spectrogram.numpy(), axes[1])
-axes[1].set_title('Spectrogram')
-plt.suptitle(label.title())
-plt.show()
-```
-    
-![MutlSpect](images/spect.png)
-
-*Figure 5: Waveform and Spectrogram for 'Right" command.*
-
-### Visualizing Mutliple Spectrograms
-
-Finally, let's look at several spectrograms from the dataset to get a broader view of the data the model will be trained on.
+Now, let's look at several spectrograms from the dataset to get a broader view of the data the model will be trained on.
 
 ```python
 for example_spectrograms, example_spect_labels in train_spectrogram_ds.take(1):
@@ -282,7 +258,30 @@ for i in range(n):
 plt.show()
 ```
 ![Mutliple Spectrograms](images/mutlspect.png)
-*Figure 6: Mutliple Spectrograms*
+
+*Figure 5: Mutliple Spectrograms*
+
+Finally, let's use our function to create a combined plot of the waveform and its spectrogram for a sample command.
+
+```python
+fig, axes = plt.subplots(2, figsize=(12, 8))
+timescale = np.arange(waveform.shape[0])
+
+# Plot waveform
+axes[0].plot(timescale, waveform.numpy())
+axes[0].set_title('Waveform')
+axes[0].set_xlim([0, 16000])
+
+# Plot spectrogram
+plot_spectrogram(spectrogram.numpy(), axes[1])
+axes[1].set_title('Spectrogram')
+plt.suptitle(label.title())
+plt.show()
+```
+    
+![MutlSpect](images/spect.png)
+
+*Figure 6: Waveform and Spectrogram for 'Right" command.*
 
 ## Optimizing Data Loading with Caching and Prefetching
 
