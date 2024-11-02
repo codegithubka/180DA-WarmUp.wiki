@@ -3,19 +3,19 @@
 ## Overview
 **Automatic Speech Recognition** (ASR) transforms spoken language into text, powering applications like voice assistants, smart devices, and transcription tools. ASR operates by extracting audio features, processing them through machine learning models, and generating text outputs. For instance, a spoken word like "hello" is converted into text data.
 
-This tutorial demonstrates how to create a simple ASR system using **TensorFlow**. We will use the **Mini Speech Commands Dataset**, which contains audio files for common speech commands like "no", "yes," "up," "down," etc. This example will guide you through preprocessing audio data into spectrograms, creating a Convolutional Neural Network (CNN), and training the model to recognize commands.
+This tutorial demonstrates how to create a simple ASR system using **TensorFlow**. We will use the **Mini Speech Commands Dataset**, which contains audio files for common speech commands such as "no", "yes," "up," "down," etc. This example will guide you through preprocessing audio data into spectrograms, creating a Convolutional Neural Network (CNN), and training the model to recognize commands.
 
 ## Understanding Spectrograms
 
 Spectrograms are a visual representation of the frequency content of a signal over time. They are particularly useful for analyzing audio signals, such as speech or music, because they show how different frequency components (like pitch and tone) vary over the duration of the sound.
 
-**Steps to create a Spectrogram:**
+### Steps to create a Spectrogram
 
-1. Convert Time Domain to Frequency Domain
+- Convert Time Domain to Frequency Domain
     - Break down the audio signal to small segments and compute frequencies for each segment using a short-time-fourier transform (STFT).
-2. Calculate Magntitude
-    - Since FTs produce complex numbers, we want to take the magnitude to represent frequency strengths.
-3. Color Mapping:
+- Calculate Magntitude
+    - Fourier Transforms produce complex numbers, so we want to work wth the magnitude to represent frequency strengths.
+- Color Mapping:
     - Time runs along the x-axis, and frequency along the y-axis.
     - Color intensity represents amplitude.
 
@@ -24,7 +24,7 @@ In Figure 1 below, we can see an example of a simple spectrogram.
 ![Spectrogram Process Diagram](images/Spectrogram-19thC.png)  
 *Figure 1: Example of a Spectrogram showing frequency changes over time*
 
-In the context of speech recognition, spectrograms allow us to capture critical information abou the audio signal. Then, Convolutional Neural Netowrks (CNNs) can process these spectrograms similar to image processing, leveraging their spatial pattern-recognition capabilites.
+In the context of speech recognition, spectrograms allow us to capture critical information about the audio signal. Using its spatial pattern recognition capabilities - or in plain English, its ability to detect shapes and details - the CNN can interpret the spectrograms to classify audio commands accurately.
 
 ## Convolutional Neural Networks (CNNs)
 
@@ -39,14 +39,14 @@ In the context of speech recognition, spectrograms allow us to capture critical 
 ![CNN Structure](images/41Q35ZMU.png)
 *Figure 2: Structure of a Convolutional Neural Network showing the flow from input to classification.*
 
-Our aim is to recognize spojen words and assign , or "clasasify", each audio clip to one of several pre-defined, or "labeled", categories.
+Our aim is to recognize spoken words and assign , or "classify", each audio clip to one of several pre-defined, or "labeled", categories.
 
 ## About TensorFlow
 TensorFlow is an open-source machine learning library developed by Google. It is widely used for creating machine learning models, including deep learning model such as speech recognition. If you are interested in learning more about TensorFlow, visit the [official TensorFlow documentation](https://www.tensorflow.org/)
 
 ## Setup and Dependencies
 
-Begin by installing and importing the necessary libraries. We'll use TensorFlow for model building, Matplotlib for visualization, and Seaborn for plotting.
+In your local environment, begin by installing and importing the necessary libraries. We'll use TensorFlow for model building, Matplotlib for visualization, and Seaborn for plotting.
 
 ```python
 !pip install -U -q tensorflow tensorflow_datasets
@@ -116,7 +116,7 @@ print("Label names:", label_names)
 
 ## Squeeze the Audio Tensor Dimensions
 
-The audio files may have unnecessary extra dimensions. We can use the `squeeze` function to remove the extra dimensions for consistency.
+The audio files may have unnecessary extra dimensions (like empty channels). We can use the `squeeze` function to remove the extra dimensions for consistency.
 
 ```python
 def squeeze(audio, labels):
@@ -140,7 +140,7 @@ val_ds = val_ds.shard(num_shards=2, index=1)
 
 Let's visualize a few sample audio waveforms from the dataset to get a better understanding of the data. This plot will display a selection of audio waveforms along with their associated labels. 
 
-The results are outline in **Figure 3** below.
+The results are outlined in **Figure 3** below.
 
 ```python
 for example_audio, example_labels in train_ds.take(1):  
@@ -164,7 +164,7 @@ for i in range(n):
 
 ![mutliwaveform](images/mutliwavforms.png)
 
-*Figure 3: Mutliple Waveforms of the Dataset*
+*Figure 3: Mutliple Waveforms of the Dataset Commands*
 
 ## Converting to Spectrograms
 
@@ -206,7 +206,7 @@ def make_spec_ds(ds):
 
 ### Display Sample Waveform and Spectrogram with Audio Playback
 
-Here, we analyze and listen to three examples to understand the transformation.
+We can start by analyzing and listening to three examples to understand the transformation.
 
 ```python
 for i in range(3):
@@ -224,7 +224,7 @@ Note: `display.Audio` allows us to listen to each sample.
 
 ### Visualizing Spectrograms
 
-We define a `plot_spectrogram` function to visualize frequency components over time.
+We define a `plot_spectrogram` function to visualize the frequency components over time.
 
 ```python
 def plot_spectrogram(spectrogram, ax):
@@ -242,7 +242,7 @@ def plot_spectrogram(spectrogram, ax):
     ax.pcolormesh(X, Y, log_spec)
 ```
 
-Now, let's look at several spectrograms from the dataset to get a broader view of the data the model will be trained on.
+Now, let's look at the spectrograms obtained from the dataset to get a broader view of the data the model will be trained on.
 
 ```python
 for example_spectrograms, example_spect_labels in train_spectrogram_ds.take(1):
@@ -263,7 +263,7 @@ plt.show()
 ```
 ![Mutliple Spectrograms](images/mutlspect.png)
 
-*Figure 5: Mutliple Spectrograms*
+*Figure 5: Mutliple Command Spectrograms*
 
 Finally, let's use our function to create a combined plot of the waveform and its spectrogram for a sample command.
 
@@ -285,7 +285,7 @@ plt.show()
     
 ![MutlSpect](images/spect.png)
 
-*Figure 6: Waveform and Spectrogram for 'Right" command.*
+*Figure 6: Waveform to Spectrogram Mapping for 'Right" command.*
 
 ## Optimizing Data Loading with Caching and Prefetching
 
@@ -357,8 +357,6 @@ After running this cell, you should see something like this:
 └─────────────────────────────────┴────────────────────────┴───────────────┘
 </pre>
 
-**Explanation**
-
 - **Normalization Layer**: Scales pixels values to improve model convergence.
 - **Convolutional Layers**:
     - Two convolutional layers `Conv2D` extract features from spectrogram images, with **ReLU** (a threshold operation) as the activation function.
@@ -387,8 +385,6 @@ model.compile(
 
 Next, we train the model on the spectrogram dataset, using **early stopping** to halt training if the model stops improving. 
 
-- Early stopping is a form of regularization illustrated below for clarity.
-
 ``` python
 EPOCHS = 10
 history = model.fit(
@@ -399,6 +395,8 @@ history = model.fit(
 )
 ```
 **Note**: Epoch refers to the one entire passing of training data through the algorithm. It is a hyperparameter that determines the process of training in our model.
+
+- Early stopping is a form of regularization illustrated below for clarity.
 
 ![EarlyStop](images/earlystop.png)
 *Figure 7: Early Stopping Callback Function*
