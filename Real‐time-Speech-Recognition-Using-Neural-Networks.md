@@ -159,6 +159,7 @@ for i in range(n):
 ```
 
 ![mutliwaveform](images/mutliwavforms.png)
+
 *Figure 3: Mutliple Waveforms of the Dataset*
 
 ## Converting to Spectrograms
@@ -256,6 +257,7 @@ plt.show()
 ```
     
 ![MutlSpect](images/spect.png)
+
 *Figure 5: Waveform and Spectrogram for 'Right" command.*
 
 ### Visualizing Mutliple Spectrograms
@@ -425,6 +427,7 @@ plt.ylabel('Accuracy [%]')
 ```
 
 ![Val_Metrics](images/vald_train_acc_loss.png)
+
 *Figure 8: Training and Validation Loss Curves*
 
 After training, we evaluate the model's performance on the test dataset to check how well it generalizes to new, unseen data.
@@ -452,6 +455,7 @@ plt.show()
 ```
 
 ![Conf_matrix](images/confmatrix.png)
+
 *Figure 9: Confusion Matrix*
 
 As you can see in the confusion matrix, the model is more prone to make prediction errors for similar words such as "no" and "go". This suggests that certain commands might require additional tuning, perhaps with more training data or by enhancing the preprocessing steps to capture subtle differences in similar audio signals.
@@ -481,6 +485,7 @@ display.display(display.Audio(waveform, rate=16000))
 ```
 
 ![output](images/output.png)
+
 *Figure 10: Prediction Output - Bar plot of prediction probabilities for the command "no"*
 
 As output suggests, your model should have recorgnized the command as "no"!
