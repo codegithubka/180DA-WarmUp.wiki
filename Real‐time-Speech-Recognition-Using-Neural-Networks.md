@@ -157,7 +157,7 @@ for i in range(n):
 ```
 
 ![mutliwaveform](images/mutliwavforms.png)
-*Figure 3: Mutliple Waveforms of the Dataset
+*Figure 3: Mutliple Waveforms of the Dataset*
 
 ## Converting to Spectrograms
 
@@ -196,26 +196,6 @@ def make_spec_ds(ds):
 ```
 
 ## Exploring the Waveforms and Spectrograms for Audio Samples
-
-### Visualizing Multiple Waveforms
-
-To understand the dataset, let's first examine several waveform samples. Each waveform represents a command (e.g. "go", "yes", etc.)
-
-```python
-plt.figure(figsize=(16, 10))
-rows = 3
-cols = 3
-n = rows * cols
-for i in range(n):
-    plt.subplot(rows, cols, i + 1)
-    audio_signal = example_audio[i]
-    plt.plot(audio_signal)
-    plt.title(label_names[example_labels[i]])
-    plt.yticks(np.arange(-1.2, 1.2, 0.2))
-    plt.ylim([-1.1, 1.1])
-```
-![Spectrograms](images/mutliwavforms.png)
-*Figure 4: Mutliple Command Waveforms
 
 ### Display Sample Waveform and Spectrogram with Audio Playback
 
@@ -274,7 +254,7 @@ plt.show()
 ```
     
 ![MutlSpect](images/spect.png)
-*Figure 5: Waveform and Spectrogram for 'Right" command.
+*Figure 5: Waveform and Spectrogram for 'Right" command.*
 
 ### Visualizing Mutliple Spectrograms
 
@@ -298,6 +278,7 @@ for i in range(n):
 plt.show()
 ```
 ![Mutliple Spectrograms](images/mutlspect.png)
+*Figure 6: Mutliple Spectrograms*
 
 ## Optimizing Data Loading with Caching and Prefetching
 
@@ -409,7 +390,7 @@ history = model.fit(
 **Note**: Epoch refers to the one entire passing of training data through the algorithm. It is a hyperparameter that determines the process of training in our model.
 
 ![EarlyStop](images/earlystop.png)
-*Figure 6: Early Stopping Callback Function
+*Figure 7: Early Stopping Callback Function*
 
 
 ## Evaluating the Model
@@ -437,8 +418,8 @@ plt.xlabel('Epoch')
 plt.ylabel('Accuracy [%]')
 ```
 
-![Val_Metrics](images/val_train_acc_loss.png)
-*Figure: Training and Validation Loss Curves
+![Val_Metrics](images/vald_train_acc_loss.png)
+*Figure 8: Training and Validation Loss Curves*
 
 After training, we evaluate the model's performance on the test dataset to check how well it generalizes to new, unseen data.
 
@@ -465,6 +446,9 @@ plt.show()
 ```
 
 ![Conf_matrix](images/confmatrix.png)
+*Figure 9: Confusion Matrix*
+
+As you can see in the confusion matrix, the model is more prone to make prediction errors for similar words such as "no" and "go". This suggests that certain commands might require additional tuning, perhaps with more training data or by enhancing the preprocessing steps to capture subtle differences in similar audio signals.
 
 ## Making Prediction on a Sample Audio File
 
@@ -491,4 +475,6 @@ display.display(display.Audio(waveform, rate=16000))
 ```
 
 ![output](images/output.png)
-*Figure 7: Prediction Output - Bar plot of prediction probabilities for the command "no".
+*Figure 10: Prediction Output - Bar plot of prediction probabilities for the command "no"*
+
+As output suggests, your model should have recorgnized the command as "no"!
