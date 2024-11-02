@@ -1,9 +1,9 @@
 # Real-Time Speech Recognition Using TensorFlow
 
 ## Overview
-Automatic Speech Recognition (ASR) transforms spoken language into text, powering applications like voice assistants, smart devices, and transcription tools. ASR operates by extracting audio features, processing them through machine learning models, and generating text outputs. For instance, a spoken word like "hello" is converted into text data.
+**Automatic Speech Recognition** (ASR) transforms spoken language into text, powering applications like voice assistants, smart devices, and transcription tools. ASR operates by extracting audio features, processing them through machine learning models, and generating text outputs. For instance, a spoken word like "hello" is converted into text data.
 
-This tutorial demonstrates how to create a simple ASR system using **TensorFlow**. We will use the **Mini Speech Commands Dataset**, which contains audio files for common speech commands like "no", "yes," "up," "down," etc. This example will guide you through preprocessing audi data into spectrograms, creating a Convolutional Neural Network (CNN), and training the model to recognize commands.
+This tutorial demonstrates how to create a simple ASR system using **TensorFlow**. We will use the **Mini Speech Commands Dataset**, which contains audio files for common speech commands like "no", "yes," "up," "down," etc. This example will guide you through preprocessing audio data into spectrograms, creating a Convolutional Neural Network (CNN), and training the model to recognize commands.
 
 ## Understanding Spectrograms
 
@@ -12,20 +12,19 @@ Spectrograms are a visual representation of the frequency content of a signal ov
 **Steps to create a Spectrogram:**
 
 1. Convert Time Domain to Frequency Domain
-    - Apply a Short-Time-Fourier Transform (STFT) to the audio waveform
-    - Breaks down the audio signal to small segments and compute frequencies for each segment.
+    - Break down the audio signal to small segments and compute frequencies for each segment using a short-time-fourier transform (STFT).
 2. Calculate Magntitude
-    - Since FTs produce complex numbers, we want to take the magnitude to represent frequency strengths
+    - Since FTs produce complex numbers, we want to take the magnitude to represent frequency strengths.
 3. Color Mapping:
-    - Time runs along the x-axis, and frequency along the y-axis
-    - Color ontenbsity represents amplitude
+    - Time runs along the x-axis, and frequency along the y-axis.
+    - Color intensity represents amplitude.
 
-In the figure below (Fig. 1), we can see an example of a simple spectrogram.
+In Figure 1 below, we can see an example of a simple spectrogram.
 
 ![Spectrogram Process Diagram](images/Spectrogram-19thC.png)  
 *Figure 1: Example of a Spectrogram showing frequency changes over time*
 
-In the context of ASR, spectrograms allow us to capture critical inforrmation abou the audio signal. Convolutional Neural Netowrks (CNNs) can process these spectrograms similar to image processing, leveraging their spatial pattern-recognition capabilites.
+In the context of speech recognition, spectrograms allow us to capture critical information abou the audio signal. Then, Convolutional Neural Netowrks (CNNs) can process these spectrograms similar to image processing, leveraging their spatial pattern-recognition capabilites.
 
 ## Convolutional Neural Networks (CNNs)
 
@@ -33,12 +32,17 @@ In the context of ASR, spectrograms allow us to capture critical inforrmation ab
 - CNNs are a type of neural network widely used in image recognition. This type of neural network excels in identifying spatial patterns, such as edges and textures in data.
 
 **Key Components:**
-1. **Convolutional Layers**: Identify local features in the input (e.g., patterns in a spectrogram).
-2. **Pooling Layers**: Reduce dimensionality and emphasize important features.
-3. **Fully Connected Layers**: Interpret extracted features and assign probabilities for classification.
+- **Convolutional Layers**: Identify local features in the input (e.g., patterns in a spectrogram).
+- **Pooling Layers**: Reduce dimensionality and emphasize important features.
+- **Fully Connected Layers**: Interpret extracted features and assign probabilities for classification.
 
 ![CNN Structure](images/41Q35ZMU.png)
 *Figure 2: Structure of a Convolutional Neural Network showing the flow from input to classification.*
+
+Our aim is to recognize spojen words and assign , or "clasasify", each audio clip to one of several pre-defined, or "labeled", categories.
+
+## About TensorFlow
+TensorFlow is an open-source machine learning library developed by Google. It is widely used for creating machine learning models, including deep learning model such as speech recognition. If you are interested in learning more about TensorFlow, visit the [official TensorFlow documentation](https://www.tensorflow.org/)
 
 ## Setup and Dependencies
 
@@ -355,12 +359,12 @@ After running this cell, you should see something like this:
 
 **Explanation**
 
-1. **Normalization Layer**: Scales pixels values to improve model convergence.
-2. **Convolutional Layers**:
+- **Normalization Layer**: Scales pixels values to improve model convergence.
+- **Convolutional Layers**:
     - Two convolutional layers `Conv2D` extract features from spectrogram images, with **ReLU** (a threshold operation) as the activation function.
     - `MaxPooling2D` redcuces the spatial dimensions, helping the model focus on important features.
     - `Dropout` layers prevent overfitting by randomly disbaling neurons during training.
-3. **Fully Connected (Dense) Layers**:
+- **Fully Connected (Dense) Layers**:
     - Flatten layers converts the 2D matrix to a vector.
     - A dense layer with 128 neurons captures more abstract patterns.
 
@@ -427,7 +431,17 @@ plt.ylabel('Accuracy [%]')
 
 ![Val_Metrics](images/vald_train_acc_loss.png)
 
-*Figure 8: Training and Validation Loss Curves*
+*Figure 8: Training and Validation Loss and Accuracy Curves*
+
+The twp graphs above show how well our model is learning over time.
+
+- Loss Plot:
+    - Loss is a measure of how far off the model's predictions are from the correct answers.
+    - Training loss shows how the model does on the data it is learning from.
+    - Validation loss shows how it peforms on new, unseen data.
+- Accuracy Plot:
+    - Accuracy is simply the percentage of corerct answers
+    - Higher accuracy is better
 
 After training, we evaluate the model's performance on the test dataset to check how well it generalizes to new, unseen data.
 
@@ -455,26 +469,26 @@ plt.show()
 
 ![Conf_matrix](images/confmatrix.png)
 
-*Figure 9: Confusion Matrix*
+*Figure 9: Confusion Matrix - Labels and Model Predictions*
 
-As you can see in the confusion matrix, the model is more prone to make prediction errors for similar words such as "no" and "go". This suggests that certain commands might require additional tuning, perhaps with more training data or by enhancing the preprocessing steps to capture subtle differences in similar audio signals.
+As you can see in the confusion matrix, the model is more prone to make prediction errors for similar words such as "no" and "go" or "go" and "down". This suggests that certain commands might require additional tuning, perhaps with more training data or by enhancing the preprocessing steps to capture subtle differences in similar audio signals.
 
 ## References
 
-1. **TensorFlow Audio Tutorial**  
-   *"Simple Audio Recognition: Recognizing Keywords."* TensorFlow, [https://www.tensorflow.org/tutorials/audio/simple_audio#setup](https://www.tensorflow.org/tutorials/audio/simple_audio#setup).
-
-2. **ScienceDirect on Spectrograms**  
+1. **ScienceDirect on Spectrograms**  
    *"Spectrogram."* ScienceDirect, [https://www.sciencedirect.com/topics/engineering/spectrogram](https://www.sciencedirect.com/topics/engineering/spectrogram).
 
-3. **Spectrogram - Wikipedia**  
+2. **Spectrogram - Wikipedia**  
    *"Spectrogram."* Wikipedia, The Free Encyclopedia, Wikimedia Foundation, [https://en.wikipedia.org/wiki/Spectrogram](https://en.wikipedia.org/wiki/Spectrogram).
 
-4. **Waveform Analysis Paper**  
+3. **Waveform Analysis Paper**  
    Balaji, V., and G. Sadashivappa. *"Waveform Analysis and Feature Extraction from Speech Data of Dysarthric Persons."* 2019 6th International Conference on Signal Processing and Integrated Networks (SPIN), IEEE, 2019, pp. 955–960. doi:10.1109/SPIN.2019.8711768.
 
-5. **Image of CNN Structure**  
+4. **Image of CNN Structure**  
    *"Image of CNN Structure."* ImageKit, [https://ik.imagekit.io/upgrad1/abroad-images/imageCompo/images/41Q35ZMU.png?pr-true](https://ik.imagekit.io/upgrad1/abroad-images/imageCompo/images/41Q35ZMU.png?pr-true).
+
+5. **TensorFlow Audio Tutorial**  
+   *"Simple Audio Recognition: Recognizing Keywords."* TensorFlow, [https://www.tensorflow.org/tutorials/audio/simple_audio#setup](https://www.tensorflow.org/tutorials/audio/simple_audio#setup).
 
 6. **SpeechRecognition Library on PyPI**  
    *"SpeechRecognition."* PyPI, [https://pypi.org/project/SpeechRecognition/](https://pypi.org/project/SpeechRecognition/).
