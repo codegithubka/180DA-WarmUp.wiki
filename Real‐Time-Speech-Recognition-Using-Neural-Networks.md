@@ -37,7 +37,7 @@ In the context of speech recognition, spectrograms allow us to capture critical 
 - **Pooling Layers**: Reduce dimensionality and emphasize important features.
 - **Fully Connected Layers**: Interpret extracted features and assign probabilities for classification.
 
-![CNN Structure](images/41Q35ZMU.png)
+![CNN Structure](https://drive.google.com/uc?export=view&id=1frnUw-mNmDQsPqKz-HzTo-9Jq2HIMY8M)
 
 *Figure 2: Structure of a Convolutional Neural Network showing the flow from input to classification.*
 
@@ -164,7 +164,7 @@ for i in range(n):
   plt.ylim([-1.1, 1.1])
 ```
 
-![mutliwaveform](images/mutliwavforms.png)
+![mutliwaveform](https://drive.google.com/uc?export=view&id=11GNqODPVQzj7X1asy02OPaVR3gLJ2Yoo)
 
 *Figure 3: Mutliple Waveforms of the Dataset Commands*
 
@@ -263,7 +263,7 @@ for i in range(n):
 
 plt.show()
 ```
-![Mutliple Spectrograms](images/mutlspect.png)
+![Mutliple Spectrograms](https://drive.google.com/uc?export=view&id=1ZrmImxZWEKZxOMO0BdTcX9oIXP94jj8c)
 
 *Figure 5: Mutliple Command Spectrograms*
 
@@ -285,7 +285,7 @@ plt.suptitle(label.title())
 plt.show()
 ```
     
-![MutlSpect](images/spect.png)
+![MutlSpect](https://drive.google.com/uc?export=view&id=1Z4i7CWj5iIDaR5KkALaKX0xwM0ufYPpx)
 
 *Figure 6: Waveform to Spectrogram Mapping for 'Right" command.*
 
@@ -400,7 +400,8 @@ history = model.fit(
 
 - Early stopping is a form of regularization illustrated below for clarity.
 
-![EarlyStop](images/earlystop.png)
+![EarlyStop](https://drive.google.com/uc?export=view&id=1VS3f7NOebIrEbyHRDhAFT7gc9HlELXPj)
+
 *Figure 7: Early Stopping Callback Function*
 
 
@@ -429,7 +430,7 @@ plt.xlabel('Epoch')
 plt.ylabel('Accuracy [%]')
 ```
 
-![Val_Metrics](images/vald_train_acc_loss.png)
+![Val_Metrics](https://drive.google.com/uc?export=view&id=1kaI4-82tvZQBifE41GhvzKak0gefuANM)
 
 *Figure 8: Training and Validation Loss and Accuracy Curves*
 
@@ -467,7 +468,7 @@ plt.ylabel('Label')
 plt.show()
 ```
 
-![Conf_matrix](images/confmatrix.png)
+![Conf_matrix](https://drive.google.com/uc?export=view&id=1S7a48OsQ47JnTC96OC9-K8aGemVV__gR)
 
 *Figure 9: Confusion Matrix - Labels and Model Predictions*
 
