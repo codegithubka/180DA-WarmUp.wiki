@@ -21,7 +21,7 @@ Spectrograms are a visual representation of the frequency content of a signal ov
 
 In Figure 1 below, you can see an example of a simple spectrogram.
 
-![Spectrogram Process Diagram](images/Spectrogram-19thC.png)  
+![Spectrogram Process Diagram](images/https://drive.google.com/file/d/1yOM1Is6NAQIBVpFt5gMLT7E4jgEAo_pU/view?usp=drive_link)  
 *Figure 1: Example of a Spectrogram showing frequency changes over time*
 
 In the context of speech recognition, spectrograms allow us to capture critical information about the audio signal. Using its spatial pattern recognition capabilities - or in plain English, its ability to detect shapes and details - the CNN can interpret the spectrograms to classify audio commands accurately.
