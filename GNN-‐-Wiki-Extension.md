@@ -1,4 +1,4 @@
-### Building a simple GNN
+# Building a simple GNN
 
 ## Introduction
 
